@@ -38,20 +38,27 @@ button{cursor:pointer;font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:.4rem}.chips button{border-radius:99px;padding:.3rem .8rem;font-weight:500}
 [aria-pressed=true],.go{background:var(--pink);border-color:var(--pink);color:#fff}
 #msg{text-align:center;color:#bbb8c8;margin:.5rem 0}
+header{text-align:left}header h1{margin:0 0 1.2rem}
+.top{display:flex;align-items:center;justify-content:space-around;gap:1rem;margin-bottom:1.2rem}
+.dial{flex:none;text-align:center}.side{display:grid;gap:1.4rem;text-align:center}
+#ring{background:conic-gradient(#17b26a calc(var(--p,0)*1%),#8884 0)}
+section{min-height:100vh;min-height:100dvh;padding-top:0}
+section h2{position:sticky;top:env(safe-area-inset-top,0px);background:var(--sheet);padding:1.2rem 0 .6rem;border-radius:28px 28px 0 0;z-index:2}
+#ring.neg{background:#e5484d}#total.neg{color:#e5484d}
 </style></head><body><main>
 <header>
-<div class="top"><div><b id="count">0</b><small>transactions</small></div>
-<div class="dial"><div id="ring"><div><small>Total money</small><div id="total">…</div></div></div></div>
-<div><b id="pct">0%</b><small>spent</small></div></div>
 <h1 id="name">Hello</h1>
+<div class="top"><div class="dial"><div id="ring"><div><small>Total money</small><div id="total">…</div></div></div></div>
+<div class="side"><div><b id="count">0</b><small>transactions</small></div><div><b id="pct">0%</b><small>spent</small></div></div></div>
 <div class="month"><div><small>Added this month</small><b id="min">₹0</b></div><div><small>Spent this month</small><b id="mout">₹0</b></div></div>
 </header>
-<section><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div id="list"></div></section>
+<section><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div><p id="ftot"></p><div id="list"></div></section>
 </main>
 <button id="plus" aria-label="Add a transaction" hidden>+</button>
 <div class="veil" id="who" hidden><form id="whof"><h2>What should I call you?</h2><input id="uname" placeholder="Your name" aria-label="Your name" maxlength="30" required><button class="go">Start</button></form></div>
 <div class="veil" id="sheet" hidden><form id="f">
 <div class="row"><button type="button" data-type="spend">Expenditure</button><button type="button" data-type="add">Add money</button></div>
+<div class="row"><button type="button" data-mode="Cash">Cash</button><button type="button" data-mode="Online">Online</button></div>
 <input id="amt" type="number" inputmode="decimal" step="0.01" min="0" placeholder="Total amount in ₹" aria-label="Total amount in rupees">
 <input id="note" placeholder="Title, e.g. Groceries" aria-label="Title" maxlength="60">
 <input id="date" type="date" aria-label="Date" required>
@@ -64,7 +71,7 @@ button{cursor:pointer;font-weight:600}
 <script>
 const $=s=>document.querySelector(s);
 const BASE=['Food','Travel','Shopping','Study','Fun'];
-let all=[],profile={name:'',tags:[]},store,editing=null,type='spend',tag='';
+let all=[],profile={name:'',tags:[]},store,editing=null,type='spend',tag='',mode='Cash',filter='All';
 const open=new Set();
 const money=c=>(c<0?'-':'')+'₹'+(Math.abs(c)/100).toLocaleString('en-IN',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
@@ -83,19 +90,25 @@ function render(){
   $('#name').textContent=profile.name?'Hello, '+profile.name:'Hello';
   const m=t=>money(sum(tx.filter(i=>i.type===t&&i.date.slice(0,7)===today().slice(0,7))));
   $('#min').textContent=m('add');$('#mout').textContent=m('spend');
+  $('#ring').classList.toggle('neg',added<spent);$('#total').classList.toggle('neg',added<spent);
+  const shown=tx.filter(i=>filter==='All'||i.mode===filter);
+  document.querySelectorAll('[data-f]').forEach(b=>b.ariaPressed=String(b.dataset.f===filter));
+  const of=t=>money(sum(shown.filter(i=>i.type===t)));
+  $('#ftot').textContent=filter==='All'?'':filter+': added '+of('add')+', spent '+of('spend');
   const out=[];let month,day;
-  for(const i of tx){
+  for(const i of shown){
     if(i.date.slice(0,7)!==month){month=i.date.slice(0,7);out.push(el('h3',{textContent:fmt(i.date,{month:'long',year:'numeric'})}))}
     if(i.date!==day){day=i.date;out.push(el('h4',{textContent:fmt(day,{weekday:'long',day:'numeric'})}))}
     out.push(card(i));
   }
+  if(tx.length&&!shown.length)out.push(el('p',{textContent:'No '+filter.toLowerCase()+' entries yet.'}));
   if(!tx.length)out.push(el('p',{textContent:'Nothing yet. Tap + to add the money you have now.'}));
   $('#list').replaceChildren(...out);
 }
 function card(i){
   const add=i.type==='add',n=(i.items||[]).length;
   const head=el('button',{className:'head',ariaExpanded:open.has(i.id),onclick:()=>{open.has(i.id)?open.delete(i.id):open.add(i.id);render()}},
-    el('span',{},i.note||i.tag||(add?'Money added':'Expenditure'),el('small',{textContent:[i.tag,n?n+(n>1?' items':' item'):'','tap for details'].filter(Boolean).join(', ')})),
+    el('span',{},i.note||i.tag||(add?'Money added':'Expenditure'),el('small',{textContent:[i.mode,i.tag,n?n+(n>1?' items':' item'):'','tap for details'].filter(Boolean).join(', ')})),
     el('b',{className:add?'in':'out',textContent:money(i.cents)}));
   const box=el('div',{className:'entry'},head);
   if(open.has(i.id)){
@@ -129,7 +142,9 @@ function itemRow(x){
 const readItems=()=>[...$('#items').children].map(r=>({n:r.querySelector('.n').value.trim()||'Item',c:Math.round(r.querySelector('.p').value*100)})).filter(x=>x.c>0);
 function hint(){const s=readItems().reduce((a,x)=>a+x.c,0);$('#amt').placeholder=s?'Total: '+money(s)+' (from items)':'Total amount in ₹'}
 function setType(t){type=t;document.querySelectorAll('[data-type]').forEach(b=>b.ariaPressed=String(b.dataset.type===t));$('#itemsbox').hidden=t!=='spend'}
+function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===m))}
 function sheet(i){
+  setMode(i?i.mode||'':'Cash');
   editing=i||null;tag=i?.tag||'';
   $('#f').reset();$('#items').replaceChildren();$('#err').textContent='';$('#newrow').hidden=true;
   setType(i?.type||'spend');
@@ -139,6 +154,8 @@ function sheet(i){
   if(i&&i.cents!==s)$('#amt').value=i.cents/100;
   hint();chips();$('#sheet').hidden=false;
 }
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
 $('#plus').onclick=()=>sheet();
 $('#cancel').onclick=()=>$('#sheet').hidden=true;
 $('#additem').onclick=()=>itemRow();
@@ -153,7 +170,7 @@ $('#f').onsubmit=async e=>{
   const cents=Math.round($('#amt').value*100)||items.reduce((a,x)=>a+x.c,0);
   if(!(cents>0)){$('#err').textContent='Enter an amount or item prices.';return}
   $('#save').disabled=true;
-  try{await store.set(editing?.id||uid(),{type,cents,items,tag,note:$('#note').value.trim(),date:$('#date').value,t:editing?.t||Date.now()});$('#sheet').hidden=true}
+  try{await store.set(editing?.id||uid(),{type,mode,cents,items,tag,note:$('#note').value.trim(),date:$('#date').value,t:editing?.t||Date.now()});$('#sheet').hidden=true}
   catch(x){$('#err').textContent='That did not save. Check your connection and try again.'}
   $('#save').disabled=false;
 };
