@@ -45,6 +45,11 @@ header{text-align:left}header h1{margin:0 0 1.2rem}
 section{min-height:100vh;min-height:100dvh;padding-top:0}
 section h2{position:sticky;top:env(safe-area-inset-top,0px);background:var(--sheet);padding:1.2rem 0 .6rem;border-radius:28px 28px 0 0;z-index:2}
 #ring.neg{background:#e5484d}#total.neg{color:#e5484d}
+.veil form,#items,#itemsbox{grid-template-columns:minmax(0,1fr)}
+.veil form{overflow-x:hidden}
+.veil form>*,#items>*{min-width:0;max-width:100%}
+.veil input{width:100%}
+.row>*{flex:1 1 0;min-width:0}.row .n{flex:2 1 0}.row .x{flex:0 0 2.75rem;padding-inline:0}
 </style></head><body><main>
 <header>
 <h1 id="name">Hello</h1>
@@ -116,7 +121,7 @@ function card(i){
     del.onclick=async()=>{if(del.textContent==='Delete')del.textContent='Tap again to delete';else try{await store.del(i.id)}catch(e){$('#msg').textContent='Could not delete. Try again.'}};
     box.append(el('div',{className:'more'},
       el('div',{className:'line',textContent:(add?'Added ':'Spent ')+fmt(i.date,{day:'numeric',month:'long',year:'numeric'})}),
-      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.n}),el('span',{textContent:money(x.c)}))),
+      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.q?x.n+' ('+x.q+')':x.n}),el('span',{textContent:money(x.c)}))),
       el('div',{className:'row'},el('button',{textContent:'Edit',onclick:()=>sheet(i)}),del)));
   }
   return box;
@@ -135,11 +140,12 @@ async function saveProfile(p){
 function itemRow(x){
   const r=el('div',{className:'row'},
     el('input',{className:'n',placeholder:'Item',ariaLabel:'Item name',maxLength:40,value:x?x.n:''}),
+    el('input',{className:'q',placeholder:'Qty',ariaLabel:'Quantity, such as 1 bottle or 1 kg',maxLength:20,value:x?.q||''}),
     el('input',{className:'p',type:'number',inputMode:'decimal',step:'0.01',min:'0',placeholder:'₹',ariaLabel:'Item price',value:x?x.c/100:''}),
     el('button',{type:'button',className:'x',textContent:'×',ariaLabel:'Remove item',onclick:()=>{r.remove();hint()}}));
   $('#items').append(r);
 }
-const readItems=()=>[...$('#items').children].map(r=>({n:r.querySelector('.n').value.trim()||'Item',c:Math.round(r.querySelector('.p').value*100)})).filter(x=>x.c>0);
+const readItems=()=>[...$('#items').children].map(r=>({n:r.querySelector('.n').value.trim()||'Item',q:r.querySelector('.q').value.trim(),c:Math.round(r.querySelector('.p').value*100)})).filter(x=>x.c>0);
 function hint(){const s=readItems().reduce((a,x)=>a+x.c,0);$('#amt').placeholder=s?'Total: '+money(s)+' (from items)':'Total amount in ₹'}
 function setType(t){type=t;document.querySelectorAll('[data-type]').forEach(b=>b.ariaPressed=String(b.dataset.type===t));$('#itemsbox').hidden=t!=='spend'}
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===m))}
