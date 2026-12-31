@@ -129,6 +129,17 @@ html:has(#ins:not([hidden])){overflow:hidden;overscroll-behavior:none}
 .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.cal button{padding:0;height:2.6rem;font-weight:500}.cal [aria-pressed=true]{outline:3px solid var(--st,#fff);color:inherit}
 .mon{display:flex;gap:.6rem;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid #8884;border-radius:0}.mon>span{width:2.4rem}.mon>div{flex:1}
 .bar{display:flex;gap:.4rem;align-items:center}.bar i{height:.6rem;border-radius:9px;background:currentColor}
+.head,.head *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#menuf b{text-align:center;overflow-wrap:anywhere;padding-bottom:.3rem}
+#plus{width:3rem;height:3rem;font-size:2.2rem;right:calc(max(1rem,50vw - 14rem) + .5rem)}
+#ibtn{bottom:calc(4.75rem + env(safe-area-inset-bottom,0px))}
+#menu{display:block;background:transparent}
+#menu form{position:fixed;width:13.5rem;max-width:calc(100% - 16px);padding:.35rem;gap:0;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);box-shadow:0 12px 32px #0007}
+#menu button{border:0;background:none;text-align:left;font-weight:500;padding:.7rem .8rem;border-radius:10px}
+#menu button:active{background:color-mix(in srgb,var(--ink) 12%,transparent)}
+#menu button.danger{color:#d6455a}
+#menu hr{width:100%;border:0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent);margin:.25rem 0}
+#plus{display:grid;place-items:center;padding:0}
 </style></head><body><div id="bg" aria-hidden="true"><i></i><i></i><i></i></div><div id="intro" onclick="this.remove()"><b>My money book</b><i></i></div><main>
 <header><button type="button" id="gear" aria-label="Settings">⚙</button>
 <h1 id="name">Hello</h1>
@@ -138,10 +149,11 @@ html:has(#ins:not([hidden])){overflow:hidden;overscroll-behavior:none}
 </header>
 <section><div class="hbar"><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div></div><p id="ftot"></p><div class="row find"><input id="q" type="search" placeholder="Search" aria-label="Search transactions"><select id="sort" aria-label="Sort"><option value="new">Newest</option><option value="old">Oldest</option><option value="high">Highest</option><option value="low">Lowest</option></select></div><div id="list"></div><p id="rate"></p></section>
 </main>
-<button id="plus" aria-label="Add a transaction" hidden>+</button>
+<button id="plus" aria-label="Add a transaction" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
 <button id="ibtn" aria-label="Insights" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 11h4v9H4zM10 4h4v16h-4zM16 14h4v6h-4z"/></svg></button>
 <div id="ins" hidden><div class="wrap"><div class="row"><button id="back">‹ Home</button><button data-v="month">Month</button><button data-v="year">Year</button></div>
 <div class="row nav"><button id="prev" aria-label="Previous">‹</button><b id="period"></b><button id="next" aria-label="Next">›</button></div><div id="body"></div></div></div>
+<div class="veil" id="menu" hidden><form id="menuf"></form></div>
 <div class="veil" id="who" hidden><form id="whof"><h2>What should I call you?</h2><input id="uname" placeholder="Your name" aria-label="Your name" maxlength="30" required><button class="go">Start</button></form></div>
 <div class="veil" id="set" hidden><form id="setf"><h2>Settings</h2>
 <label>Currency<select id="cur"></select></label>
@@ -214,16 +226,33 @@ function card(i){
     el('b',{className:add?'in':'out',textContent:money(conv(i.cents,i.cur))}));
   const box=el('div',{className:'entry'},head);
   if(open.has(i.id)){
-    const del=el('button',{textContent:'Delete'});
-    del.onclick=async()=>{if(del.textContent==='Delete')del.textContent='Tap again to delete';else try{await store.del(i.id)}catch(e){$('#msg').textContent='Could not delete. Try again.'}};
     box.append(el('div',{className:'more'},
       el('div',{className:'line',textContent:(add?'Added ':'Spent ')+fmt(i.date,{day:'numeric',month:'long',year:'numeric'})}),
-      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.q?x.n+' ('+x.q+')':x.n}),el('span',{textContent:money(conv(x.c,i.cur))}))),
-      el('div',{className:'row'},el('button',{textContent:'Edit',onclick:()=>sheet(i)}),del),
-      el('div',{className:'row'},el('button',{textContent:'Duplicate',onclick:()=>sheet(i,true)}),el('button',{textContent:'Save as template',onclick:async e=>{const b=e.target;b.disabled=true;
-        const {type,mode,cur,cents,items,tag,note}=i;if(await saveProfile({templates:[...(profile.templates||[]),JSON.parse(JSON.stringify({id:uid(),type,mode,cur,cents,items,tag,note}))]})){b.textContent='Saved'}else{b.disabled=false;$('#msg').textContent='Could not save the template.'}}}))));
+      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.q?x.n+' ('+x.q+')':x.n}),el('span',{textContent:money(conv(x.c,i.cur))})))));
   }
+  hold(head,i);
   return box;
+}
+function hold(b,i){
+  let t,x,y,held=false;const stop=()=>clearTimeout(t),show=()=>{stop();held=true;menu(i,x,y)},tap=b.onclick;
+  b.onpointerdown=e=>{held=false;x=e.clientX;y=e.clientY;stop();t=setTimeout(show,500)};
+  b.onpointermove=e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>10)stop()};
+  b.onpointerup=b.onpointercancel=b.onpointerleave=stop;
+  b.oncontextmenu=e=>{e.preventDefault();if(e.clientX||e.clientY){x=e.clientX;y=e.clientY}else{const r=b.getBoundingClientRect();x=r.left+20;y=r.top+20}show()};
+  b.onclick=e=>{if(held){held=false;return}tap(e)};
+}
+function menu(i,x,y){
+  const shut=()=>$('#menu').hidden=true,btn=(textContent,onclick)=>el('button',{type:'button',textContent,onclick});
+  const del=btn('Delete',async()=>{if(del.textContent==='Delete'){del.textContent='Tap again to delete';return}
+    try{await store.del(i.id);shut()}catch(e){del.textContent='Could not delete'}});
+  const tpl=btn('Save as template',async()=>{tpl.disabled=true;const {type,mode,cur,cents,items,tag,note}=i;
+    if(await saveProfile({templates:[...(profile.templates||[]),JSON.parse(JSON.stringify({id:uid(),type,mode,cur,cents,items,tag,note}))]})){tpl.textContent='Saved';setTimeout(shut,600)}else{tpl.disabled=false;tpl.textContent='Could not save'}});
+  del.className='danger';
+  const f=$('#menuf');f.replaceChildren(btn('Edit',()=>{shut();sheet(i)}),btn('Duplicate',()=>{shut();sheet(i,true)}),tpl,el('hr'),del);
+  $('#menu').hidden=false;
+  f.style.left=Math.max(8,Math.min(x,innerWidth-f.offsetWidth-8))+'px';
+  f.style.top=Math.max(8,y+f.offsetHeight+16>innerHeight?y-f.offsetHeight-8:y+8)+'px';
+  navigator.vibrate?.(20);
 }
 function chips(){
   const names=[...new Set([...BASE,...profile.tags,...(tag?[tag]:[])])];
@@ -267,6 +296,8 @@ function sheet(i,copy,tpl){
 }
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>setMode(b.dataset.mode));
 document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filter=b.dataset.f;render()});
+$('#menu').onclick=e=>{if(e.target===$('#menu'))$('#menu').hidden=true};
+$('#menuf').onsubmit=e=>e.preventDefault();
 $('#plus').onclick=()=>sheet();
 $('#cancel').onclick=()=>$('#sheet').hidden=true;
 $('#additem').onclick=()=>itemRow();
