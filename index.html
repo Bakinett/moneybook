@@ -115,6 +115,7 @@ html:has(.veil:not([hidden])),html:has(.veil:not([hidden])) body{overflow:hidden
 @keyframes helm{0%,100%{transform:rotate(0)}25%{transform:rotate(-70deg)}65%{transform:rotate(90deg)}85%{transform:rotate(-15deg)}}
 @keyframes roll{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#gear,#gear.roll{animation:none}}
+input::placeholder{color:var(--ink);opacity:1}
 </style></head><body><div id="bg" aria-hidden="true"><i></i><i></i><i></i></div><div id="intro" onclick="this.remove()"><b>My money book</b><i></i></div><main>
 <header><button type="button" id="gear" aria-label="Settings">⚙</button>
 <h1 id="name">Hello</h1>
