@@ -50,17 +50,46 @@ section h2{position:sticky;top:env(safe-area-inset-top,0px);background:var(--she
 .veil form>*,#items>*{min-width:0;max-width:100%}
 .veil input{width:100%}
 .row>*{flex:1 1 0;min-width:0}.row .n{flex:2 1 0}.row .x{flex:0 0 2.75rem;padding-inline:0}
-</style></head><body><main>
-<header>
+@font-face{font-family:'Anek Latin';src:url(f-anek-latin.woff2);font-display:swap}
+@font-face{font-family:'Poppins';src:url(f-poppins.woff2);font-display:swap}
+@font-face{font-family:'Playfair Display';src:url(f-playfair-display.woff2);font-display:swap}
+@font-face{font-family:'JetBrains Mono';src:url(f-jetbrains-mono.woff2);font-display:swap}
+@font-face{font-family:'Caveat';src:url(f-caveat.woff2);font-display:swap}
+@font-face{font-family:'Bebas Neue';src:url(f-bebas-neue.woff2);font-display:swap}
+@font-face{font-family:'Comic Neue';src:url(f-comic-neue.woff2);font-display:swap}
+@font-face{font-family:'Lora';src:url(f-lora.woff2);font-display:swap}
+@font-face{font-family:'Press Start 2P';src:url(f-press-start-2p.woff2);font-display:swap}
+@font-face{font-family:'Michroma';src:url(f-michroma.woff2);font-display:swap}
+body{font-family:var(--font,'Anek Latin'),system-ui,sans-serif}
+section{color:var(--st,#fff)}.head small,h4,#msg,#rate{color:var(--st,#fff);opacity:.72}#rate{font-size:.8rem}#rate a{color:inherit}
+#gear{position:absolute;right:1rem;top:1.2rem;border:0;font-size:1.6rem;padding:.2rem .5rem}header{position:relative}header h1{padding-right:3rem}
+select{font:inherit;width:100%;padding:.65rem;border-radius:12px;border:1px solid #8886;background:var(--bg);color:var(--ink)}
+input[type=color]{height:2.8rem;padding:.2rem;width:100%}
+#intro{position:fixed;inset:0;z-index:20;background:#fff;color:#14245c;display:grid;place-content:center;justify-items:center;animation:bye .5s 5.5s forwards}
+#intro img{width:min(62vw,17rem);animation:pop 1.4s cubic-bezier(.2,1.6,.4,1) both,float 2s 1.4s ease-in-out infinite}
+#intro b{font-size:2rem;animation:rise 1s 1.6s both}
+#intro i{width:11rem;height:6px;border-radius:9px;margin-top:1.2rem;background:#1d5aa8;transform-origin:left;animation:fill 3.2s 2.2s both}
+@keyframes pop{from{transform:scale(0) rotate(-25deg);opacity:0}}@keyframes float{50%{transform:translateY(-12px)}}
+@keyframes rise{from{transform:translateY(20px);opacity:0}}@keyframes fill{from{transform:scaleX(0)}}
+@keyframes bye{to{opacity:0;visibility:hidden}}
+</style></head><body><div id="intro" onclick="this.remove()"><img src="intro.png" alt=""><b>My money book</b><i></i></div><main>
+<header><button type="button" id="gear" aria-label="Settings">⚙</button>
 <h1 id="name">Hello</h1>
 <div class="top"><div class="dial"><div id="ring"><div><small>Total money</small><div id="total">…</div></div></div></div>
 <div class="side"><div><b id="count">0</b><small>transactions</small></div><div><b id="pct">0%</b><small>spent</small></div></div></div>
 <div class="month"><div><small>Added this month</small><b id="min">₹0</b></div><div><small>Spent this month</small><b id="mout">₹0</b></div></div>
 </header>
-<section><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div><p id="ftot"></p><div id="list"></div></section>
+<section><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div><p id="ftot"></p><div id="list"></div><p id="rate"></p></section>
 </main>
 <button id="plus" aria-label="Add a transaction" hidden>+</button>
 <div class="veil" id="who" hidden><form id="whof"><h2>What should I call you?</h2><input id="uname" placeholder="Your name" aria-label="Your name" maxlength="30" required><button class="go">Start</button></form></div>
+<div class="veil" id="set" hidden><form id="setf"><h2>Settings</h2>
+<label>Currency<select id="cur"></select></label>
+<label>Theme<select id="theme"><option value="">Purple and black</option><option value="ocean">Ocean and sky</option><option value="gold">Midnight and gold</option><option value="peach">Indigo and peach</option><option value="mocha">Mocha and cream</option><option value="custom">Custom</option></select></label>
+<div class="row" id="custom"><label>Top<input type="color" id="c0"></label><label>Panel<input type="color" id="c1"></label><label>Buttons<input type="color" id="c2"></label></div>
+<label>Font<select id="font"><option value="Anek Latin">Anek Latin</option><option value="Poppins">Poppins</option><option value="Playfair Display">Playfair Display</option><option value="JetBrains Mono">JetBrains Mono</option><option value="Caveat">Caveat</option><option value="Bebas Neue">Bebas Neue</option><option value="Comic Neue">Comic Neue</option><option value="Lora">Lora</option><option value="Press Start 2P">Press Start 2P</option><option value="Michroma">Michroma (Bank Gothic style)</option><option value="mine">My own font file</option></select></label>
+<label>Load a font file (.ttf, .otf), e.g. your BankGothic<input type="file" id="ff" accept=".ttf,.otf,.woff,.woff2"></label>
+<div id="serr" role="alert"></div><button class="go">Done</button></form></div>
 <div class="veil" id="sheet" hidden><form id="f">
 <div class="row"><button type="button" data-type="spend">Expenditure</button><button type="button" data-type="add">Add money</button></div>
 <div class="row"><button type="button" data-mode="Cash">Cash</button><button type="button" data-mode="Online">Online</button></div>
@@ -78,11 +107,11 @@ const $=s=>document.querySelector(s);
 const BASE=['Food','Travel','Shopping','Study','Fun'];
 let all=[],profile={name:'',tags:[]},store,editing=null,type='spend',tag='',mode='Cash',filter='All';
 const open=new Set();
-const money=c=>(c<0?'-':'')+'₹'+(Math.abs(c)/100).toLocaleString('en-IN',{minimumFractionDigits:c%100?2:0,maximumFractionDigits:2});
+const money=(c,code)=>new Intl.NumberFormat('en-IN',{style:'currency',currency:code||profile.cur||'INR',minimumFractionDigits:c%100?2:0,maximumFractionDigits:2}).format(c/100);
 const today=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
 const fmt=(s,o)=>new Date(s+'T12:00').toLocaleDateString('en-IN',o);
 const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
-const sum=a=>a.reduce((s,i)=>s+i.cents,0);
+const sum=a=>a.reduce((s,i)=>s+conv(i.cents,i.cur),0);
 const uid=()=>Date.now()+'-'+Math.random().toString(36).slice(2,7);
 
 function render(){
@@ -109,19 +138,20 @@ function render(){
   if(tx.length&&!shown.length)out.push(el('p',{textContent:'No '+filter.toLowerCase()+' entries yet.'}));
   if(!tx.length)out.push(el('p',{textContent:'Nothing yet. Tap + to add the money you have now.'}));
   $('#list').replaceChildren(...out);
+  $('#rate').replaceChildren(...(R?['Rates of '+rateDate+'. ',el('a',{href:'https://www.exchangerate-api.com',textContent:'Rates By Exchange Rate API'})]:[]));
 }
 function card(i){
   const add=i.type==='add',n=(i.items||[]).length;
   const head=el('button',{className:'head',ariaExpanded:open.has(i.id),onclick:()=>{open.has(i.id)?open.delete(i.id):open.add(i.id);render()}},
     el('span',{},i.note||i.tag||(add?'Money added':'Expenditure'),el('small',{textContent:[i.mode,i.tag,n?n+(n>1?' items':' item'):'','tap for details'].filter(Boolean).join(', ')})),
-    el('b',{className:add?'in':'out',textContent:money(i.cents)}));
+    el('b',{className:add?'in':'out',textContent:money(conv(i.cents,i.cur))}));
   const box=el('div',{className:'entry'},head);
   if(open.has(i.id)){
     const del=el('button',{textContent:'Delete'});
     del.onclick=async()=>{if(del.textContent==='Delete')del.textContent='Tap again to delete';else try{await store.del(i.id)}catch(e){$('#msg').textContent='Could not delete. Try again.'}};
     box.append(el('div',{className:'more'},
       el('div',{className:'line',textContent:(add?'Added ':'Spent ')+fmt(i.date,{day:'numeric',month:'long',year:'numeric'})}),
-      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.q?x.n+' ('+x.q+')':x.n}),el('span',{textContent:money(x.c)}))),
+      ...(i.items||[]).map(x=>el('div',{className:'line'},el('span',{textContent:x.q?x.n+' ('+x.q+')':x.n}),el('span',{textContent:money(conv(x.c,i.cur))}))),
       el('div',{className:'row'},el('button',{textContent:'Edit',onclick:()=>sheet(i)}),del)));
   }
   return box;
@@ -134,19 +164,20 @@ function chips(){
   if(profile.tags.includes(tag))$('#tags').append(b('Remove “'+tag+'” tag',async()=>{const t=tag;tag='';await saveProfile({tags:profile.tags.filter(x=>x!==t)});chips()}));
 }
 async function saveProfile(p){
-  const next={type:'profile',name:profile.name,tags:profile.tags,...p};
+  const next={...profile,type:'profile',...p};delete next.id;
   try{await store.set('profile',next);return true}catch(e){$('#err').textContent='Could not save. Try again.';return false}
 }
 function itemRow(x){
   const r=el('div',{className:'row'},
     el('input',{className:'n',placeholder:'Item',ariaLabel:'Item name',maxLength:40,value:x?x.n:''}),
     el('input',{className:'q',placeholder:'Qty',ariaLabel:'Quantity, such as 1 bottle or 1 kg',maxLength:20,value:x?.q||''}),
-    el('input',{className:'p',type:'number',inputMode:'decimal',step:'0.01',min:'0',placeholder:'₹',ariaLabel:'Item price',value:x?x.c/100:''}),
+    el('input',{className:'p',type:'number',inputMode:'decimal',step:'0.01',min:'0',placeholder:'Price',ariaLabel:'Item price',value:x?x.c/100:''}),
     el('button',{type:'button',className:'x',textContent:'×',ariaLabel:'Remove item',onclick:()=>{r.remove();hint()}}));
   $('#items').append(r);
 }
+const formCur=()=>editing?editing.cur||'INR':cur();
 const readItems=()=>[...$('#items').children].map(r=>({n:r.querySelector('.n').value.trim()||'Item',q:r.querySelector('.q').value.trim(),c:Math.round(r.querySelector('.p').value*100)})).filter(x=>x.c>0);
-function hint(){const s=readItems().reduce((a,x)=>a+x.c,0);$('#amt').placeholder=s?'Total: '+money(s)+' (from items)':'Total amount in ₹'}
+function hint(){const s=readItems().reduce((a,x)=>a+x.c,0);$('#amt').placeholder=s?'Total: '+money(s,formCur())+' (from items)':'Total amount in '+formCur()}
 function setType(t){type=t;document.querySelectorAll('[data-type]').forEach(b=>b.ariaPressed=String(b.dataset.type===t));$('#itemsbox').hidden=t!=='spend'}
 function setMode(m){mode=m;document.querySelectorAll('[data-mode]').forEach(b=>b.ariaPressed=String(b.dataset.mode===m))}
 function sheet(i){
@@ -176,7 +207,7 @@ $('#f').onsubmit=async e=>{
   const cents=Math.round($('#amt').value*100)||items.reduce((a,x)=>a+x.c,0);
   if(!(cents>0)){$('#err').textContent='Enter an amount or item prices.';return}
   $('#save').disabled=true;
-  try{await store.set(editing?.id||uid(),{type,mode,cents,items,tag,note:$('#note').value.trim(),date:$('#date').value,t:editing?.t||Date.now()});$('#sheet').hidden=true}
+  try{await store.set(editing?.id||uid(),{type,mode,cur:formCur(),cents,items,tag,note:$('#note').value.trim(),date:$('#date').value,t:editing?.t||Date.now()});$('#sheet').hidden=true}
   catch(x){$('#err').textContent='That did not save. Check your connection and try again.'}
   $('#save').disabled=false;
 };
@@ -185,7 +216,7 @@ $('#whof').onsubmit=async e=>{e.preventDefault();const name=$('#uname').value.tr
 function loaded(docs,fresh){
   all=docs;
   const p=docs.find(d=>d.type==='profile');
-  profile={name:p?.name||'',tags:p?.tags||[]};
+  profile={...p,name:p?.name||'',tags:p?.tags||[]};look();
   $('#msg').textContent='';$('#plus').hidden=false;render();
   if(profile.name)$('#who').hidden=true;else if(fresh)$('#who').hidden=false;
 }
@@ -197,6 +228,45 @@ function local(){
   loaded(data,true);
 }
 const fail=()=>$('#msg').textContent='Could not load your entries. Reload to try again.';
+
+const THEMES={ocean:['#e3f1fb','#0e2a47','#1683d8'],gold:['#f7f0dc','#10172e','#c98a00'],peach:['#ffe9dc','#2b2a6b','#e8793a'],mocha:['#f3e9dc','#3b2a22','#9a6b45']};
+let R=null,rateDate='';
+try{const c=JSON.parse(localStorage.getItem('mb-rates'));R=c.r;rateDate=c.d}catch(e){}
+const cur=()=>profile.cur||'INR';
+function conv(c,from){from=from||'INR';const to=cur();return from===to||!R?.[from]||!R[to]?c:Math.round(c/R[from]*R[to])}
+async function getRates(){
+  try{const j=await(await fetch('https://open.er-api.com/v6/latest/USD',{cache:'no-store'})).json();
+    if(j.result!=='success')return;R=j.rates;rateDate=new Date(j.time_last_update_unix*1000).toLocaleDateString('en-IN');
+    localStorage.setItem('mb-rates',JSON.stringify({r:R,d:rateDate}));render();if(!$('#set').hidden)fillCur()}catch(e){}
+}
+const light=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150};
+function look(){
+  const st=document.documentElement.style,t=profile.theme||'',c=t==='custom'?profile.colors||THEMES.ocean:THEMES[t];
+  ['--bg','--ink','--mute','--sheet','--card','--pink','--hi','--lo','--st','--in','--out'].forEach(k=>st.removeProperty(k));
+  if(c){const [bg,sh,ac]=c,l=light(bg),sl=light(sh);
+    Object.entries({'--bg':bg,'--ink':l?'#161428':'#fff','--mute':l?'#55516a':'#c9c6da','--sheet':sh,'--card':`color-mix(in srgb,${sh} 90%,${sl?'#000':'#fff'})`,'--pink':ac,'--hi':`color-mix(in srgb,${bg} 75%,#fff)`,'--lo':`color-mix(in srgb,${bg} 82%,#000)`,'--st':sl?'#161428':'#fff','--in':sl?'#08643f':'#5fe0b0','--out':sl?'#a8182f':'#ff92a5'}).forEach(([k,v])=>st.setProperty(k,v))}
+  const f=profile.font||'Anek Latin';
+  st.setProperty('--font',"'"+f+"'");st.fontSize=f==='Press Start 2P'?'11px':f==='Michroma'?'13px':'';
+  $('#custom').hidden=t!=='custom';
+}
+async function useFile(data){const f=new FontFace('mine',`url(${data})`);await f.load();document.fonts.add(f)}
+try{const d=localStorage.getItem('mb-font');if(d)useFile(d)}catch(e){}
+function fillCur(){
+  const codes=R?Object.keys(R):[cur()],names=new Intl.DisplayNames(['en'],{type:'currency'});
+  $('#cur').replaceChildren(...codes.map(c=>el('option',{value:c,textContent:c+', '+names.of(c)})));
+  $('#cur').value=cur();$('#serr').textContent=R?'':'Connect to the internet once to change currency.';
+}
+$('#gear').onclick=()=>{fillCur();$('#theme').value=profile.theme||'';$('#font').value=profile.font||'Anek Latin';(profile.colors||THEMES.ocean).forEach((v,i)=>$('#c'+i).value=v);look();$('#set').hidden=false;getRates()};
+async function pref(p){const s=saveProfile(p);profile={...profile,...p};look();render();await s}
+$('#cur').onchange=e=>pref({cur:e.target.value});
+$('#theme').onchange=e=>pref({theme:e.target.value});
+$('#font').onchange=e=>pref({font:e.target.value});
+[0,1,2].forEach(i=>$('#c'+i).oninput=()=>pref({colors:[0,1,2].map(n=>$('#c'+n).value)}));
+$('#ff').onchange=e=>{const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=async()=>{try{await useFile(r.result);localStorage.setItem('mb-font',r.result);$('#font').value='mine';pref({font:'mine'})}catch(x){$('#serr').textContent='That font file could not be loaded.'}};r.readAsDataURL(file)};
+$('#setf').onsubmit=e=>{e.preventDefault();$('#set').hidden=true};
+setTimeout(()=>$('#intro')?.remove(),6100);
+addEventListener('online',getRates);document.addEventListener('visibilitychange',()=>{if(!document.hidden)getRates()});
+getRates();
 (async()=>{
   if(!window.claude?.use)return local();
   const slow=setTimeout(()=>$('#msg').textContent='Still loading. Try reloading the page.',10000);
