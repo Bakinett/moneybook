@@ -99,9 +99,11 @@ section{background-image:linear-gradient(175deg,transparent 25%,color-mix(in srg
 @media(prefers-reduced-motion:reduce){#bg i{animation:none}}
 header h1,.side>div,.month>div,section .hbar h2,.entry,.chips button:not([aria-pressed=true]),.row>button:not(.go):not([aria-pressed=true]),#sheet input,#sheet #additem{
 background:linear-gradient(135deg,color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 4%,transparent));
--webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
 border:1px solid color-mix(in srgb,currentColor 24%,transparent);
 box-shadow:0 8px 22px #0002,inset 0 1px 0 #ffffff55}
+.entry{box-shadow:inset 0 1px 0 #ffffff55}
+header h1,.side>div,.month>div,.hbar h2,.hbar .chips button:not([aria-pressed=true]){-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+.entry{background:var(--card);border:0;box-shadow:none}
 .hbar{margin:0 -1rem;padding:14px 1rem 10px}
 .hbar.stuck{border-radius:0;box-shadow:0 8px 14px -8px #0008}
 #bg i{opacity:.32}
@@ -329,7 +331,7 @@ let tick=0;
 function onScroll(){tick=0;const h=$('header'),p=Math.min(1,Math.max(0,scrollY/h.offsetHeight));
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   h.style.opacity=1-p*.85;h.style.transform=`translateY(${p*24}px) scale(${1-p*.12})`}
-const stick=()=>{const b=$('.hbar');b.classList.toggle('stuck',b.getBoundingClientRect().top<=(parseFloat(getComputedStyle(b).top)||0)+1)};
+let pin;const stick=()=>{const b=$('.hbar');pin??=(parseFloat(getComputedStyle(b).top)||0)+1;b.classList.toggle('stuck',b.getBoundingClientRect().top<=pin)};
 addEventListener('scroll',stick,{passive:true});
 addEventListener('scroll',()=>{tick=tick||requestAnimationFrame(onScroll)},{passive:true});
 </script></body></html>
