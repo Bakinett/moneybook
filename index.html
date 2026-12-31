@@ -72,8 +72,9 @@ input[type=color]{height:2.8rem;padding:.2rem;width:100%}
 @keyframes pop{from{transform:scale(0) rotate(-25deg);opacity:0}}@keyframes float{50%{transform:translateY(-12px)}}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}@keyframes fill{from{transform:scaleX(0)}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
-#set form{background:#fff;color:#161428}
-#set select,#set input{border:2px solid #000;border-radius:12px;background:#fff;color:#161428}
+#set form{background:var(--bg);color:var(--ink)}
+#set select,#set input{border:2px solid #000;border-radius:12px;background:color-mix(in srgb,var(--ink) 14%,var(--bg));color:var(--ink)}
+#set option{background:var(--bg);color:var(--ink)}
 header{position:sticky;top:env(safe-area-inset-top,0px);z-index:0}
 section{position:relative;z-index:1}
 #plus{z-index:3}
