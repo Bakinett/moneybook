@@ -58,8 +58,8 @@ section h2{position:sticky;top:env(safe-area-inset-top,0px);background:var(--she
 @font-face{font-family:'Bebas Neue';src:url(f-bebas-neue.woff2);font-display:swap}
 @font-face{font-family:'Comic Neue';src:url(f-comic-neue.woff2);font-display:swap}
 @font-face{font-family:'Lora';src:url(f-lora.woff2);font-display:swap}
-@font-face{font-family:'Press Start 2P';src:url(f-press-start-2p.woff2);font-display:swap}
-@font-face{font-family:'Michroma';src:url(f-michroma.woff2);font-display:swap}
+@font-face{font-family:'Press Start 2P';src:url(f-press-start-2p.woff2);size-adjust:58%;font-display:swap}
+@font-face{font-family:'Michroma';src:url(f-michroma.woff2);size-adjust:76%;font-display:swap}
 body{font-family:var(--font,'Anek Latin'),system-ui,sans-serif}
 section{color:var(--st,#fff)}.head small,h4,#msg,#rate{color:var(--st,#fff);opacity:.72}#rate{font-size:.8rem}#rate a{color:inherit}
 #gear{position:absolute;right:1rem;top:1.2rem;border:0;font-size:1.6rem;padding:.2rem .5rem}header{position:relative}header h1{padding-right:3rem}
@@ -72,14 +72,43 @@ input[type=color]{height:2.8rem;padding:.2rem;width:100%}
 @keyframes pop{from{transform:scale(0) rotate(-25deg);opacity:0}}@keyframes float{50%{transform:translateY(-12px)}}
 @keyframes rise{from{transform:translateY(20px);opacity:0}}@keyframes fill{from{transform:scaleX(0)}}
 @keyframes bye{to{opacity:0;visibility:hidden}}
-</style></head><body><div id="intro" onclick="this.remove()"><img src="intro.png" alt=""><b>My money book</b><i></i></div><main>
+#set form{background:#fff;color:#161428}
+#set select,#set input{border:2px solid #000;border-radius:12px;background:#fff;color:#161428}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:0}
+section{position:relative;z-index:1}
+#plus{z-index:3}
+button,input,select{border-width:2px;border-color:#000}
+header h1{display:table;max-width:calc(100% - 3rem);padding:.2rem 1.1rem;border:2px solid #000;border-radius:99px}
+.side>div,.month>div{border:2px solid #000;border-radius:18px;padding:.45rem .9rem}.side>div{min-width:7.5rem}
+.month{gap:.6rem}.month>div{flex:1;min-width:0;overflow-wrap:anywhere}
+section h2{top:calc(env(safe-area-inset-top,0px) + 10px);margin-top:14px;padding:.45rem 1.1rem;border:2px solid #000;border-radius:16px;box-shadow:0 0 0 12px var(--sheet)}
+h3,h4{display:table;border:2px solid #000;border-radius:99px;padding:.2rem .9rem}h4{font-size:.95rem}
+header{transform-origin:50% 0;will-change:transform,opacity}
+section{box-shadow:0 -10px 30px #0005}
+.hbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;background:var(--sheet);border-radius:28px 28px 0 0;padding:14px 0 10px}
+section .hbar h2{position:static;display:table;margin:0 0 .7rem;box-shadow:none}
+h3,h4{border:0;padding:0;border-radius:0}
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,var(--pink),transparent 68%);opacity:.22;animation:drift 14s ease-in-out infinite alternate}
+#bg i:nth-child(1){left:-30vmax;top:-25vmax}
+#bg i:nth-child(2){right:-40vmax;top:10vh;animation-duration:19s;animation-delay:-7s}
+#bg i:nth-child(3){left:-10vmax;bottom:-45vmax;animation-duration:23s;animation-delay:-3s}
+@keyframes drift{to{transform:translate(18vmax,12vmax) scale(1.25)}}
+section{background-image:linear-gradient(175deg,transparent 25%,color-mix(in srgb,var(--pink) 16%,transparent))}
+@media(prefers-reduced-motion:reduce){#bg i{animation:none}}
+header h1,.side>div,.month>div,section .hbar h2,.entry,.chips button:not([aria-pressed=true]),.row>button:not(.go):not([aria-pressed=true]),#sheet input,#sheet #additem{
+background:linear-gradient(135deg,color-mix(in srgb,currentColor 14%,transparent),color-mix(in srgb,currentColor 4%,transparent));
+-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+border:1px solid color-mix(in srgb,currentColor 24%,transparent);
+box-shadow:0 8px 22px #0002,inset 0 1px 0 #ffffff55}
+</style></head><body><div id="bg" aria-hidden="true"><i></i><i></i><i></i></div><div id="intro" onclick="this.remove()"><img src="intro.png" alt=""><b>My money book</b><i></i></div><main>
 <header><button type="button" id="gear" aria-label="Settings">⚙</button>
 <h1 id="name">Hello</h1>
 <div class="top"><div class="dial"><div id="ring"><div><small>Total money</small><div id="total">…</div></div></div></div>
 <div class="side"><div><b id="count">0</b><small>transactions</small></div><div><b id="pct">0%</b><small>spent</small></div></div></div>
 <div class="month"><div><small>Added this month</small><b id="min">₹0</b></div><div><small>Spent this month</small><b id="mout">₹0</b></div></div>
 </header>
-<section><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div><p id="ftot"></p><div id="list"></div><p id="rate"></p></section>
+<section><div class="hbar"><h2>History</h2><div id="msg" role="status">Loading your entries…</div><div class="chips" id="filters"><button type="button" data-f="All">All</button><button type="button" data-f="Cash">Cash</button><button type="button" data-f="Online">Online</button></div></div><p id="ftot"></p><div id="list"></div><p id="rate"></p></section>
 </main>
 <button id="plus" aria-label="Add a transaction" hidden>+</button>
 <div class="veil" id="who" hidden><form id="whof"><h2>What should I call you?</h2><input id="uname" placeholder="Your name" aria-label="Your name" maxlength="30" required><button class="go">Start</button></form></div>
@@ -246,10 +275,14 @@ function look(){
   if(c){const [bg,sh,ac]=c,l=light(bg),sl=light(sh);
     Object.entries({'--bg':bg,'--ink':l?'#161428':'#fff','--mute':l?'#55516a':'#c9c6da','--sheet':sh,'--card':`color-mix(in srgb,${sh} 90%,${sl?'#000':'#fff'})`,'--pink':ac,'--hi':`color-mix(in srgb,${bg} 75%,#fff)`,'--lo':`color-mix(in srgb,${bg} 82%,#000)`,'--st':sl?'#161428':'#fff','--in':sl?'#08643f':'#5fe0b0','--out':sl?'#a8182f':'#ff92a5'}).forEach(([k,v])=>st.setProperty(k,v))}
   const f=profile.font||'Anek Latin';
-  st.setProperty('--font',"'"+f+"'");st.fontSize=f==='Press Start 2P'?'11px':f==='Michroma'?'13px':'';
+  st.setProperty('--font',"'"+f+"'");
   $('#custom').hidden=t!=='custom';
 }
-async function useFile(data){const f=new FontFace('mine',`url(${data})`);await f.load();document.fonts.add(f)}
+async function useFile(data){
+  const src=`url(${data})`,t=await new FontFace('probe',src).load();document.fonts.add(t);await document.fonts.load("16px 'Anek Latin'");
+  const g=document.createElement('canvas').getContext('2d'),w=n=>{g.font="100px '"+n+"'";return g.measureText('Total money Expenditure 1234567890').width};
+  const size=Math.min(100,Math.round(w('Anek Latin')/w('probe')*100));document.fonts.delete(t);
+  const f=new FontFace('mine',src,{sizeAdjust:size+'%'});await f.load();[...document.fonts].forEach(o=>o.family==='mine'&&document.fonts.delete(o));document.fonts.add(f)}
 try{const d=localStorage.getItem('mb-font');if(d)useFile(d)}catch(e){}
 function fillCur(){
   const codes=R?Object.keys(R):[cur()],names=new Intl.DisplayNames(['en'],{type:'currency'});
@@ -278,4 +311,9 @@ getRates();
 })().catch(fail);
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
 navigator.storage?.persist?.();
+let tick=0;
+function onScroll(){tick=0;const h=$('header'),p=Math.min(1,Math.max(0,scrollY/h.offsetHeight));
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  h.style.opacity=1-p*.85;h.style.transform=`translateY(${p*24}px) scale(${1-p*.12})`}
+addEventListener('scroll',()=>{tick=tick||requestAnimationFrame(onScroll)},{passive:true});
 </script></body></html>
