@@ -89,7 +89,7 @@ section{box-shadow:0 -10px 30px #0005}
 section .hbar h2{position:static;display:table;margin:0 0 .7rem;box-shadow:none}
 h3,h4{border:0;padding:0;border-radius:0}
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-#bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,var(--pink),transparent 68%);opacity:.22;animation:drift 14s ease-in-out infinite alternate}
+#bg i{position:absolute;width:70vmax;height:70vmax;border-radius:50%;background:radial-gradient(circle,var(--glow,var(--pink)),transparent 68%);opacity:.22;animation:drift 14s ease-in-out infinite alternate}
 #bg i:nth-child(1){left:-30vmax;top:-25vmax}
 #bg i:nth-child(2){right:-40vmax;top:10vh;animation-duration:19s;animation-delay:-7s}
 #bg i:nth-child(3){left:-10vmax;bottom:-45vmax;animation-duration:23s;animation-delay:-3s}
@@ -101,7 +101,18 @@ background:linear-gradient(135deg,color-mix(in srgb,currentColor 14%,transparent
 -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
 border:1px solid color-mix(in srgb,currentColor 24%,transparent);
 box-shadow:0 8px 22px #0002,inset 0 1px 0 #ffffff55}
-</style></head><body><div id="bg" aria-hidden="true"><i></i><i></i><i></i></div><div id="intro" onclick="this.remove()"><img src="intro.png" alt=""><b>My money book</b><i></i></div><main>
+.hbar{margin:0 -1rem;padding:14px 1rem 10px}
+.hbar.stuck{border-radius:0;box-shadow:0 8px 14px -8px #0008}
+#bg i{opacity:.32}
+#plus{width:4rem;height:4rem;font-size:2.86rem}
+html:has(.veil:not([hidden])),html:has(.veil:not([hidden])) body{overflow:hidden;overscroll-behavior:none}
+.veil,.veil form{overscroll-behavior:contain}
+#gear{width:2.8rem;height:2.8rem;padding:0;display:grid;place-items:center;border-radius:50%;line-height:1;animation:helm 6s ease-in-out infinite}
+#gear.roll{animation:roll .7s cubic-bezier(.3,.1,.2,1)}
+@keyframes helm{0%,100%{transform:rotate(0)}25%{transform:rotate(-70deg)}65%{transform:rotate(90deg)}85%{transform:rotate(-15deg)}}
+@keyframes roll{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#gear,#gear.roll{animation:none}}
+</style></head><body><div id="bg" aria-hidden="true"><i></i><i></i><i></i></div><div id="intro" onclick="this.remove()"><b>My money book</b><i></i></div><main>
 <header><button type="button" id="gear" aria-label="Settings">⚙</button>
 <h1 id="name">Hello</h1>
 <div class="top"><div class="dial"><div id="ring"><div><small>Total money</small><div id="total">…</div></div></div></div>
@@ -271,9 +282,11 @@ async function getRates(){
 const light=h=>{const n=parseInt(h.slice(1),16);return .299*(n>>16)+.587*(n>>8&255)+.114*(n&255)>150};
 function look(){
   const st=document.documentElement.style,t=profile.theme||'',c=t==='custom'?profile.colors||THEMES.ocean:THEMES[t];
-  ['--bg','--ink','--mute','--sheet','--card','--pink','--hi','--lo','--st','--in','--out'].forEach(k=>st.removeProperty(k));
+  ['--bg','--ink','--mute','--sheet','--card','--pink','--hi','--lo','--st','--in','--out','--glow'].forEach(k=>st.removeProperty(k));
   if(c){const [bg,sh,ac]=c,l=light(bg),sl=light(sh);
     Object.entries({'--bg':bg,'--ink':l?'#161428':'#fff','--mute':l?'#55516a':'#c9c6da','--sheet':sh,'--card':`color-mix(in srgb,${sh} 90%,${sl?'#000':'#fff'})`,'--pink':ac,'--hi':`color-mix(in srgb,${bg} 75%,#fff)`,'--lo':`color-mix(in srgb,${bg} 82%,#000)`,'--st':sl?'#161428':'#fff','--in':sl?'#08643f':'#5fe0b0','--out':sl?'#a8182f':'#ff92a5'}).forEach(([k,v])=>st.setProperty(k,v))}
+  if(c){const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),[b,,a]=c,x=rgb(a),y=rgb(b);
+    if(Math.hypot(...x.map((v,i)=>v-y[i]))<150)st.setProperty('--glow',`color-mix(in srgb,${a} 30%,${light(b)?'#7a3cff':'#fff'})`)}
   const f=profile.font||'Anek Latin';
   st.setProperty('--font',"'"+f+"'");
   $('#custom').hidden=t!=='custom';
@@ -289,7 +302,7 @@ function fillCur(){
   $('#cur').replaceChildren(...codes.map(c=>el('option',{value:c,textContent:c+', '+names.of(c)})));
   $('#cur').value=cur();$('#serr').textContent=R?'':'Connect to the internet once to change currency.';
 }
-$('#gear').onclick=()=>{fillCur();$('#theme').value=profile.theme||'';$('#font').value=profile.font||'Anek Latin';(profile.colors||THEMES.ocean).forEach((v,i)=>$('#c'+i).value=v);look();$('#set').hidden=false;getRates()};
+$('#gear').onclick=()=>{const g=$('#gear');g.classList.add('roll');setTimeout(()=>g.classList.remove('roll'),700);fillCur();$('#theme').value=profile.theme||'';$('#font').value=profile.font||'Anek Latin';(profile.colors||THEMES.ocean).forEach((v,i)=>$('#c'+i).value=v);look();setTimeout(()=>$('#set').hidden=false,500);getRates()};
 async function pref(p){const s=saveProfile(p);profile={...profile,...p};look();render();await s}
 $('#cur').onchange=e=>pref({cur:e.target.value});
 $('#theme').onchange=e=>pref({theme:e.target.value});
@@ -315,5 +328,7 @@ let tick=0;
 function onScroll(){tick=0;const h=$('header'),p=Math.min(1,Math.max(0,scrollY/h.offsetHeight));
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   h.style.opacity=1-p*.85;h.style.transform=`translateY(${p*24}px) scale(${1-p*.12})`}
+const stick=()=>{const b=$('.hbar');b.classList.toggle('stuck',b.getBoundingClientRect().top<=(parseFloat(getComputedStyle(b).top)||0)+1)};
+addEventListener('scroll',stick,{passive:true});
 addEventListener('scroll',()=>{tick=tick||requestAnimationFrame(onScroll)},{passive:true});
 </script></body></html>
